@@ -1,0 +1,4 @@
+.fBdFME {
+    height: 300% !important; /* Ensure the renderer takes full height */
+    width: 100% !important; /* Ensure the renderer takes full width */
+}

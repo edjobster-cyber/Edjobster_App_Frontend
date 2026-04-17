@@ -1,0 +1,48 @@
+.MuiContainer-root {
+    max-width: 100% !important;
+    padding-top: 0px !important;
+}
+
+.css-8oxboj-MuiInputBase-root-MuiTablePagination-select{
+    margin-right: 0px;
+    margin-left: 0px;
+}
+
+.css-78c6dr-MuiToolbar-root-MuiTablePagination-toolbar{
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+}
+
+.tss-1ork7hi-MUIDataTablePagination-tableCellContainer{
+    padding: 0px 0px 0px 0px !important;
+}
+
+.css-78c6dr-MuiToolbar-root-MuiTablePagination-toolbar .MuiTablePagination-actions {
+    margin-left: 0px !important;
+}
+
+.custom-placeholder-color .ant-select-selection-placeholder {
+    color: #637381 !important;
+    font-size: 1rem;
+    font-family: Public Sans, sans-serif;
+    font-weight: 400;
+}
+  
+.error-placeholder .ant-select-selection-placeholder {
+color: #FF4842 !important;
+font-size: 1rem;
+font-family: Public Sans, sans-serif;
+font-weight: 400;
+}
+
+/* Limit height of tags select and enable inner scrolling */
+.tags-select .ant-select-selector {
+    max-height: 55px; /* visible area */
+    overflow-y: auto;
+    align-items: flex-start; /* keep tokens aligned at the top */
+}
+
+/* Ensure tokens wrap to new lines (usually default in tags mode) */
+.tags-select .ant-select-selection-overflow {
+    flex-wrap: wrap;
+}
