@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
-import { set, sub } from 'date-fns';
 import { noCase } from 'change-case';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import { toast } from 'react-toastify';
 // @mui
 import {
   Box,
@@ -9,7 +9,6 @@ import {
   Badge,
   Button,
   Avatar,
-  Tooltip,
   Divider,
   Typography,
   IconButton,
@@ -18,6 +17,8 @@ import {
   ListItemAvatar,
   ListItemButton,
 } from '@mui/material';
+// services
+import { notificationService } from '../../services/notificationService';
 // utils
 import { fToNow } from '../../utils/formatTime';
 // components
@@ -28,58 +29,49 @@ import CustomTooltip from '../../components/CustomTooltip';
 
 // ----------------------------------------------------------------------
 
-const NOTIFICATIONS = [
-  {
-    id: Math.random().toString(36).substr(2, 9),
-    title: 'Your order is placed',
-    description: 'waiting for shipping',
-    avatar: null,
-    type: 'order_placed',
-    createdAt: set(new Date(), { hours: 10, minutes: 30 }),
-    isUnRead: true,
-  },
-  {
-    id: Math.random().toString(36).substr(2, 9),
-    title: 'John Doe',
-    description: 'answered to your comment on the Minimal',
-    avatar: '/static/mock-images/avatars/avatar_2.jpg',
-    type: 'friend_interactive',
-    createdAt: sub(new Date(), { hours: 3, minutes: 30 }),
-    isUnRead: true,
-  },
-  {
-    id: Math.random().toString(36).substr(2, 9),
-    title: 'You have new message',
-    description: '5 unread messages',
-    avatar: null,
-    type: 'chat_message',
-    createdAt: sub(new Date(), { days: 1, hours: 3, minutes: 30 }),
-    isUnRead: false,
-  },
-  {
-    id: Math.random().toString(36).substr(2, 9),
-    title: 'You have new mail',
-    description: 'sent from Guido Padberg',
-    avatar: null,
-    type: 'mail',
-    createdAt: sub(new Date(), { days: 2, hours: 3, minutes: 30 }),
-    isUnRead: false,
-  },
-  {
-    id: Math.random().toString(36).substr(2, 9),
-    title: 'Delivery processing',
-    description: 'Your order is being shipped',
-    avatar: null,
-    type: 'order_shipped',
-    createdAt: sub(new Date(), { days: 3, hours: 3, minutes: 30 }),
-    isUnRead: false,
-  },
-];
 
 export default function NotificationsPopover() {
   const anchorRef = useRef(null);
 
-  const [notifications, setNotifications] = useState(NOTIFICATIONS);
+  const [notifications, setNotifications] = useState([]);
+
+  const fetchNotifications = async () => {
+    try {
+      const data = await notificationService.getNotifications();
+      // Map backend fields to frontend expected fields
+      const formatted = data.map(n => ({
+        id: n.id,
+        title: n.title,
+        description: n.message,
+        type: n.todo_type,
+        createdAt: new Date(n.created_at),
+        isUnRead: !n.is_read
+      }));
+
+      setNotifications((prev) => {
+        // Find notifications that are truly new (not in previous state)
+        const newOnes = formatted.filter(n => !prev.find(p => p.id === n.id));
+        newOnes.forEach(n => {
+          toast.info(`${n.title}: ${n.description}`, {
+            position: "top-right",
+            autoClose: 5000,
+          });
+        });
+        return formatted;
+      });
+    } catch (error) {
+      console.error("Failed to fetch notifications", error);
+    }
+  };
+
+  useEffect(() => {
+    // Debug toast to verify system is active
+    toast.success("Reminder system initialized", { position: "top-center", autoClose: 2000 });
+    
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 60000); // Poll every minute
+    return () => clearInterval(interval);
+  }, []);
 
   const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
 
@@ -93,13 +85,13 @@ export default function NotificationsPopover() {
     setOpen(null);
   };
 
-  const handleMarkAllAsRead = () => {
-    setNotifications(
-      notifications.map((notification) => ({
-        ...notification,
-        isUnRead: false,
-      }))
-    );
+  const handleMarkAllAsRead = async () => {
+    try {
+      await Promise.all(notifications.filter(n => n.isUnRead).map(n => notificationService.markAsRead(n.id)));
+      fetchNotifications();
+    } catch (error) {
+      console.error("Failed to mark all as read", error);
+    }
   };
 
   return (
@@ -141,31 +133,43 @@ export default function NotificationsPopover() {
         <Divider sx={{ borderStyle: 'dashed' }} />
 
         <Scrollbar sx={{ height: { xs: 340, sm: 'auto' } }}>
-          <List
-            disablePadding
-            subheader={
-              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                New
-              </ListSubheader>
-            }
-          >
-            {notifications.slice(0, 2).map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
-            ))}
-          </List>
+          {notifications.filter(n => n.isUnRead).length > 0 && (
+            <List
+              disablePadding
+              subheader={
+                <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                  New
+                </ListSubheader>
+              }
+            >
+              {notifications.filter(n => n.isUnRead).map((notification) => (
+                <NotificationItem key={notification.id} notification={notification} />
+              ))}
+            </List>
+          )}
 
-          <List
-            disablePadding
-            subheader={
-              <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
-                Before that
-              </ListSubheader>
-            }
-          >
-            {notifications.slice(2, 5).map((notification) => (
-              <NotificationItem key={notification.id} notification={notification} />
-            ))}
-          </List>
+          {notifications.filter(n => !n.isUnRead).length > 0 && (
+            <List
+              disablePadding
+              subheader={
+                <ListSubheader disableSticky sx={{ py: 1, px: 2.5, typography: 'overline' }}>
+                  Before that
+                </ListSubheader>
+              }
+            >
+              {notifications.filter(n => !n.isUnRead).map((notification) => (
+                <NotificationItem key={notification.id} notification={notification} />
+              ))}
+            </List>
+          )}
+
+          {notifications.length === 0 && (
+            <Box sx={{ p: 3, textAlign: 'center' }}>
+              <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+                No notifications found
+              </Typography>
+            </Box>
+          )}
         </Scrollbar>
 
         <Divider sx={{ borderStyle: 'dashed' }} />
@@ -197,8 +201,20 @@ NotificationItem.propTypes = {
 function NotificationItem({ notification }) {
   const { avatar, title } = renderContent(notification);
 
+  const handleRead = async () => {
+    if (notification.isUnRead) {
+      try {
+        await notificationService.markAsRead(notification.id);
+        // We could just update local state, but fetching again is safer
+      } catch (error) {
+        console.error("Failed to mark as read", error);
+      }
+    }
+  };
+
   return (
     <ListItemButton
+      onClick={handleRead}
       sx={{
         py: 1.5,
         px: 2.5,
@@ -244,32 +260,26 @@ function renderContent(notification) {
     </Typography>
   );
 
-  if (notification.type === 'order_placed') {
+  if (notification.type === 'TASKS') {
     return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_package.svg" />,
+      avatar: <Iconify icon="eva:checkmark-square-fill" width={24} height={24} />,
       title,
     };
   }
-  if (notification.type === 'order_shipped') {
+  if (notification.type === 'EVENTS') {
     return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_shipping.svg" />,
+      avatar: <Iconify icon="eva:calendar-fill" width={24} height={24} />,
       title,
     };
   }
-  if (notification.type === 'mail') {
+  if (notification.type === 'CALLS') {
     return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_mail.svg" />,
-      title,
-    };
-  }
-  if (notification.type === 'chat_message') {
-    return {
-      avatar: <img alt={notification.title} src="/static/icons/ic_notification_chat.svg" />,
+      avatar: <Iconify icon="eva:phone-fill" width={24} height={24} />,
       title,
     };
   }
   return {
-    avatar: notification.avatar ? <img alt={notification.title} src={notification.avatar} /> : null,
+    avatar: notification.avatar ? <img alt={notification.title} src={notification.avatar} /> : <Iconify icon="eva:bell-fill" width={24} height={24} />,
     title,
   };
 }

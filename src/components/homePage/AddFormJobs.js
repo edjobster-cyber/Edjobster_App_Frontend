@@ -388,8 +388,8 @@ function AddFormJobs({ jobId }) {
             fromDate: '',
             toDate: '',
             host: '',
-            startDate: '',
-            endDate: ''
+            // startDate: '',
+            // endDate: ''
         };
 
         // Validate fields
@@ -405,12 +405,12 @@ function AddFormJobs({ jobId }) {
         if (!host) {
             errors.host = 'Host is required';
         }
-        if (!startDate) {
-            errors.startDate = 'Start date is required';
-        }
-        if (!endDate) {
-            errors.endDate = 'End date is required';
-        }
+        // if (!startDate) {
+        //     errors.startDate = 'Start date is required';
+        // }
+        // if (!endDate) {
+        //     errors.endDate = 'End date is required';
+        // }
 
         // Date validation
         if (fromDate && toDate && new Date(fromDate) >= new Date(toDate)) {

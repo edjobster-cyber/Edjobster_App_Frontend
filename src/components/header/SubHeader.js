@@ -136,42 +136,7 @@ const SubHeader = ({ Title, Url, disabled }) => {
                     {error?.data?.message}
                 </Typography>
             )}
-            {/* {Title === "Candidate" && (
-                <>
-                    <Button
-                        style={{
-                            width: isMobile ? "100%" : "auto",
-                            height: "44px",
-                            marginTop: isMobile ? "10px" : "",
-                            marginBottom: isMobile ? "10px" : "",
-                            whiteSpace: "nowrap",  // This prevents text wrapping
-                            marginLeft: isMobile ? "0px" : "10px",
-                        }}
-                        variant="contained"
-                        onClick={handleOpenJobDialog}
-                        disabled={disabled}
-                    >
-                        Search Candidates
-                    </Button>
-                  <Button
-                style={{
-                    width: isMobile ? "100%" : "auto",
-                    height: "44px",
-                    marginTop: isMobile ? "10px" : "",
-                    marginBottom: isMobile ? "10px" : "",
-                    whiteSpace: "nowrap",  // This prevents text wrapping
-                    marginLeft: isMobile ? "0px" : "10px"
-                }}
-                variant="contained"
-                component={RouterLink}
-                to={"/dashboard/viewed-profiles"}
-                // startIcon={<Iconify icon="eva:plus-fill" />}
-                disabled={disabled}
-            >
-                Viewed Profiles
-            </Button>
-                </>
-            )} */}
+            
 
             {/* Job Selection Dialog */}
             <Dialog open={jobDialogOpen} onClose={() => setJobDialogOpen(false)} maxWidth="sm" fullWidth>

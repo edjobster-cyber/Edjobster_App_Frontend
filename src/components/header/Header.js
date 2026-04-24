@@ -11,6 +11,7 @@ import AccountPopover from "../../layouts/dashboard/AccountPopover";
 import edjobster09 from "../../assets/images/edjobster09.png";
 import DashboardSidebar from "../../layouts/dashboard/DashboardSidebar";
 import { accountService } from "../../services/accountService";
+import NotificationsPopover from "../../layouts/dashboard/NotificationsPopover";
 
 
 const Header = () => {
@@ -413,9 +414,9 @@ const safeParseGlobalUser = () => {
                   anchorEl={accountAnchorEl}
                   onClose={handleAccountMenuClose}
                 />
-
-
               </Box>
+
+              <NotificationsPopover />
               {/* Create Assessment
                   </MenuItem>
                 </Menu> */}

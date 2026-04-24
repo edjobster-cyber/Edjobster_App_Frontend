@@ -875,12 +875,22 @@ const SendEmailModel = (props) => {
                                     </Grid>
                                     <Grid item xs={12} md={9} display="flex" gap={2}>
                                         <ToggleButton
-                                            sx={{ marginLeft: 0.5, width: 20, height: 20 }}
+                                            sx={{
+                                                marginLeft: 0.5,
+                                                width: 20,
+                                                height: 20,
+                                                '&.Mui-selected': {
+                                                    backgroundColor: '#4ad14f',
+                                                    borderColor: '#4ad14f',
+                                                    color: '#757575',
+                                                },
+                                                '&.Mui-selected:hover': {
+                                                    backgroundColor: '#4ad14f',
+                                                    borderColor: '#4ad14f',
+                                                }
+                                            }}
                                             disabled={!featureData?.isAvailable}
-                                            // width={20}
-                                            // height={20}
                                             size="medium"
-                                            color='success'
                                             value="check"
                                             selected={featureData?.isAvailable && formData.unsubscribe_link === true}
                                             onChange={(e, toggled) => handleChange("unsubscribe_link", !formData.unsubscribe_link)}

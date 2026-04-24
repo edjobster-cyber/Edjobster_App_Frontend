@@ -373,8 +373,8 @@ function AddForm({ candidateId }) {
             fromDate: '',
             toDate: '',
             host: '',
-            startDate: '',
-            endDate: ''
+            // startDate: '',
+            // endDate: ''
         };
 
         // Validate fields
@@ -390,12 +390,12 @@ function AddForm({ candidateId }) {
         if (!host) {
             errors.host = 'Host is required';
         }
-        if (!startDate) {
-            errors.startDate = 'Start date is required';
-        }
-        if (!endDate) {
-            errors.endDate = 'End date is required';
-        }
+        // if (!startDate) {
+        //     errors.startDate = 'Start date is required';
+        // }
+        // if (!endDate) {
+        //     errors.endDate = 'End date is required';
+        // }
 
         // Check if any errors exist
         if (errors.eventName || errors.fromDate || errors.toDate || errors.host || errors.startDate || errors.endDate) {
@@ -409,8 +409,8 @@ function AddForm({ candidateId }) {
             fromDate: '',
             toDate: '',
             host: '',
-            startDate: '',
-            endDate: ''
+            // startDate: '',
+            // endDate: ''
         });
 
         const eventData = {

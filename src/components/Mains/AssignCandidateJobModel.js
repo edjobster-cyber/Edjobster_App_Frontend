@@ -26,7 +26,7 @@ const AssignCandidateJobModel = (props) => {
                 <DialogContent style={{ width: isMobile ? "100%" : "600px", padding: "0 2rem", paddingTop: "2rem", paddingBottom: "6rem" }}>
                     <Autocomplete
                         options={Array.isArray(candidates?.list) ? candidates.list : []}
-                        getOptionLabel={(option) => option ? `${option.first_name || ''} ${option.last_name || ''}` : ''}
+                        getOptionLabel={(option) => option ? `${option.webform_candidate_data?.['Personal Details']?.first_name || ''} ${option.webform_candidate_data?.['Personal Details']?.last_name || ''}` : ''}
                         renderInput={(params) => (
                             <TextField 
                                 {...params}
@@ -51,12 +51,12 @@ const AssignCandidateJobModel = (props) => {
                         isOptionEqualToValue={(option, value) => option.id === value?.id}
                         filterOptions={(options, { inputValue }) =>
                             options.filter(option =>
-                                `${option.webform_candidate_data['Personal Details']?.first_name} ${option.webform_candidate_data['Personal Details']?.last_name}`.toLowerCase().includes(inputValue.toLowerCase())
+                                `${option.webform_candidate_data?.['Personal Details']?.first_name} ${option.webform_candidate_data?.['Personal Details']?.last_name}`.toLowerCase().includes(inputValue.toLowerCase())
                             )
                         }
                         renderOption={(props, option) => (
-                            <li {...props} key={`${option.id}-${option.webform_candidate_data['Personal Details']?.first_name}-${option.webform_candidate_data['Personal Details']?.last_name}`}>
-                                {option.webform_candidate_data['Personal Details']?.first_name} {option.webform_candidate_data['Personal Details']?.last_name}
+                            <li {...props} key={`${option.id}-${option.webform_candidate_data?.['Personal Details']?.first_name}-${option.webform_candidate_data?.['Personal Details']?.last_name}`}>
+                                {option.webform_candidate_data?.['Personal Details']?.first_name} {option.webform_candidate_data?.['Personal Details']?.last_name}
                             </li>
                         )}
                     />

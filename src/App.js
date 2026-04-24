@@ -48,7 +48,7 @@ export default function App() {
       <ScrollToTop />
       <BaseOptionChartStyle />
       <Router />
-      <ToastContainer limit={1} autoClose={1000} />
+      <ToastContainer limit={5} autoClose={5000} />
     </ThemeProvider>
   );
 }
