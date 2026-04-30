@@ -85,7 +85,7 @@ function AddCompany() {
     return newErrors;
   };
 
-  const onSubmit = async() => {
+  const onSubmit = async () => {
     const newErrors = validate();
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
@@ -109,16 +109,16 @@ function AddCompany() {
     await addCompany(formData);
   }
 
-  useEffect(()=>{
-    if (addCompanyInfo.isSuccess){
+  useEffect(() => {
+    if (addCompanyInfo.isSuccess) {
       toast.success('Company added successfully');
       navigate("/dashboard/InstituteSettings/settings")
     }
-    if (addCompanyInfo.isError){
+    if (addCompanyInfo.isError) {
       toast.error(`${addCompanyInfo.error.data.msg}`);
     }
 
-  },[addCompanyInfo])
+  }, [addCompanyInfo])
 
   useEffect(() => {
     refetch()
@@ -128,7 +128,7 @@ function AddCompany() {
     <>
       <Grid container spacing={3} justifyContent="center">
         <Grid item xs={12} md={6}>
-        <TextField
+          <TextField
             margin="dense"
             variant="outlined"
             fullWidth
@@ -189,7 +189,7 @@ function AddCompany() {
             inputProps={{ pattern: '[0-9]*' }}
           />
         </Grid> */}
-        
+
         <Grid item xs={12} md={6}>
           <FormControl fullWidth>
             <PhoneInput

@@ -54,7 +54,8 @@ import {
   TimelineSharp,
   NavigateBefore,
   NavigateNext,
-  Analytics
+  Analytics,
+  Close
 } from '@mui/icons-material';
 import DoneIcon from '@mui/icons-material/Done';
 import DOMPurify from 'dompurify';
@@ -257,8 +258,8 @@ const PerticularCandidate = () => {
   };
 
   const handleWhatsApp = (number) => {
-    console.log("number",number,candidateData?.data?.webform_candidate_data?.['Personal Details']?.mobile);
-    
+    console.log("number", number, candidateData?.data?.webform_candidate_data?.['Personal Details']?.mobile);
+
     window.open(`https://api.whatsapp.com/send?phone=${number}`, '_blank');
     // https://api.whatsapp.com/send?phone=6355826374
   };
@@ -606,7 +607,7 @@ const PerticularCandidate = () => {
     return value || "-";
   };
 
-  const formatEmailBody = (body) => body.replace(/\n/g, '<br>');
+  const formatEmailBody = (body) => body ? String(body).replace(/\n/g, '<br>') : '';
 
   const TimelineSection = () => {
     if (timelineSection === "none") return null;
@@ -1637,7 +1638,7 @@ const PerticularCandidate = () => {
         name="Job"
       />
       <SendEmailModel open={emailModelOpen} handleClose={() => assignJobModelClosed()} candidateData={candidateData} interviewId={interviewData?.list?.[0]?.id} />
-      <Modal
+      <Dialog
         open={isModalOpen}
         onClose={handleCloseModal}
         sx={{
@@ -1650,33 +1651,50 @@ const PerticularCandidate = () => {
           sx={{
             p: 4,
             bgcolor: 'background.paper',
-            width: '50%', // Set width to 90% of the viewport width
-            maxWidth: 'none',
+            width: { xs: '90%', sm: '80%', md: 600 },
+            minWidth: { xs: '90%', sm: 400 },
             maxHeight: '80vh', // Limit height for scrolling
             overflowY: 'auto', // Enable vertical scrolling
             boxShadow: 24,
             borderRadius: 2,
+            outline: 'none',
           }}
         >
+          <IconButton
+            onClick={handleCloseModal}
+            sx={{ position: 'absolute', top: -8, right: -8, color: 'text.secondary' }}
+          >
+            <Close />
+          </IconButton>
+
           {selectedEmail && (
-            <>
-              <Typography variant="h6" gutterBottom>
+            <Box sx={{ position: 'relative' }}>
+              <Typography variant="h6" gutterBottom sx={{ borderBottom: '1px solid #eee', pb: 1, mb: 2, pr: 4 }}>
                 {selectedEmail.subject}
               </Typography>
-              <Typography variant="body1" gutterBottom>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
                 <strong>From:</strong> {selectedEmail.from}
               </Typography>
-              <Typography variant="body1" gutterBottom>
+              <Typography variant="body2" sx={{ color: 'text.secondary', mb: 0.5 }}>
                 <strong>To:</strong> {selectedEmail.to}
               </Typography>
+              {selectedEmail.date && (
+                <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+                  <strong>Date:</strong> {new Date(selectedEmail.date).toLocaleString()}
+                </Typography>
+              )}
               <Box
-                sx={{ marginTop: 2 }}
+                sx={{ marginTop: 2, p: 2, bgcolor: '#f9f9f9', borderRadius: 1, border: '1px solid #eee' }}
+                dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatEmailBody(selectedEmail.subject)) }}
+              />
+              <Box
+                sx={{ marginTop: 2, p: 2, bgcolor: '#f9f9f9', borderRadius: 1, border: '1px solid #eee' }}
                 dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(formatEmailBody(selectedEmail.body)) }}
               />
-            </>
+            </Box>
           )}
         </Box>
-      </Modal>
+      </Dialog>
     </Box >
   );
 };

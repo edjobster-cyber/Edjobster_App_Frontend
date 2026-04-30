@@ -23,11 +23,11 @@ api.interceptors.request.use(
 
 export const notificationService = {
   getNotifications: async () => {
-    const response = await api.get('/candidates/notifications/');
+    const response = await api.get('/candidate/notifications/');
     return response.data;
   },
   markAsRead: async (id) => {
-    const response = await api.post(`/candidates/notifications/${id}/read/`);
+    const response = await api.post(`/candidate/notifications/${id}/read/`);
     return response.data;
   }
 };

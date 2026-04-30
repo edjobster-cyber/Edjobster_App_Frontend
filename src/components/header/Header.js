@@ -408,13 +408,13 @@ const safeParseGlobalUser = () => {
                 <IconButton size="small" sx={{ color: "white" }}>
                   <ArrowDropDownIcon />
                 </IconButton>
-
-                <AccountPopover
-                  open={isAccountMenuOpen}
-                  anchorEl={accountAnchorEl}
-                  onClose={handleAccountMenuClose}
-                />
               </Box>
+
+              <AccountPopover
+                open={isAccountMenuOpen}
+                anchorEl={accountAnchorEl}
+                onClose={handleAccountMenuClose}
+              />
 
               <NotificationsPopover />
               {/* Create Assessment

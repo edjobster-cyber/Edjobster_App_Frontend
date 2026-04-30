@@ -16,6 +16,11 @@ import {
   ListSubheader,
   ListItemAvatar,
   ListItemButton,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  IconButton as MuiIconButton,
 } from '@mui/material';
 // services
 import { notificationService } from '../../services/notificationService';
@@ -45,20 +50,11 @@ export default function NotificationsPopover() {
         description: n.message,
         type: n.todo_type,
         createdAt: new Date(n.created_at),
-        isUnRead: !n.is_read
+        isUnRead: !n.is_read,
+        relatedData: n.related_data
       }));
 
-      setNotifications((prev) => {
-        // Find notifications that are truly new (not in previous state)
-        const newOnes = formatted.filter(n => !prev.find(p => p.id === n.id));
-        newOnes.forEach(n => {
-          toast.info(`${n.title}: ${n.description}`, {
-            position: "top-right",
-            autoClose: 5000,
-          });
-        });
-        return formatted;
-      });
+      setNotifications(formatted);
     } catch (error) {
       console.error("Failed to fetch notifications", error);
     }
@@ -66,8 +62,8 @@ export default function NotificationsPopover() {
 
   useEffect(() => {
     // Debug toast to verify system is active
-    toast.success("Reminder system initialized", { position: "top-center", autoClose: 2000 });
-    
+    // toast.success("Reminder system initialized", { position: "top-center", autoClose: 2000 });
+
     fetchNotifications();
     const interval = setInterval(fetchNotifications, 60000); // Poll every minute
     return () => clearInterval(interval);
@@ -76,6 +72,7 @@ export default function NotificationsPopover() {
   const totalUnRead = notifications.filter((item) => item.isUnRead === true).length;
 
   const [open, setOpen] = useState(null);
+  const [selectedNotification, setSelectedNotification] = useState(null);
 
   const handleOpen = (event) => {
     setOpen(event.currentTarget);
@@ -143,7 +140,7 @@ export default function NotificationsPopover() {
               }
             >
               {notifications.filter(n => n.isUnRead).map((notification) => (
-                <NotificationItem key={notification.id} notification={notification} />
+                <NotificationItem key={notification.id} notification={notification} onView={() => setSelectedNotification(notification)} />
               ))}
             </List>
           )}
@@ -158,7 +155,7 @@ export default function NotificationsPopover() {
               }
             >
               {notifications.filter(n => !n.isUnRead).map((notification) => (
-                <NotificationItem key={notification.id} notification={notification} />
+                <NotificationItem key={notification.id} notification={notification} onView={() => setSelectedNotification(notification)} />
               ))}
             </List>
           )}
@@ -172,14 +169,42 @@ export default function NotificationsPopover() {
           )}
         </Scrollbar>
 
-        <Divider sx={{ borderStyle: 'dashed' }} />
 
-        <Box sx={{ p: 1 }}>
-          <Button fullWidth disableRipple>
-            View All
-          </Button>
-        </Box>
       </MenuPopover>
+
+      <Dialog open={Boolean(selectedNotification)} onClose={() => setSelectedNotification(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>{selectedNotification?.title}</DialogTitle>
+        <DialogContent dividers>
+          <Typography variant="body1" sx={{ mb: 2 }}>
+            {selectedNotification?.description}
+          </Typography>
+
+          {selectedNotification?.relatedData && (
+            <Box sx={{ mt: 2, p: 2, bgcolor: 'background.neutral', borderRadius: 1 }}>
+              <Typography variant="subtitle2" sx={{ mb: 1, textTransform: 'uppercase', color: 'text.secondary' }}>
+                {selectedNotification.type} Details
+              </Typography>
+
+              {Object.entries(selectedNotification.relatedData).map(([key, value]) => {
+                // Allow arrays only if they contain basic values (strings/numbers)
+                if (typeof value === 'object' && !Array.isArray(value)) return null;
+                if (Array.isArray(value) && !value.every(item => typeof item === 'string' || typeof item === 'number')) return null;
+                if (!value) return null;
+                if (['id', 'owner', 'host', 'company', 'candidate', 'contact_name_candidate', 'todo_type', 'created_at', 'updated', 'updated_at', 'completed', 'job', 'contact_name_contact'].includes(key)) return null;
+
+                return (
+                  <Typography key={key} variant="body2" sx={{ mb: 0.5 }}>
+                    <strong>{noCase(key)}:</strong> {String(value)}
+                  </Typography>
+                );
+              })}
+            </Box>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setSelectedNotification(null)}>Close</Button>
+        </DialogActions>
+      </Dialog>
     </>
   );
 }
@@ -188,7 +213,7 @@ export default function NotificationsPopover() {
 
 NotificationItem.propTypes = {
   notification: PropTypes.shape({
-    createdAt: PropTypes.instanceOf(Date),
+    // createdAt: PropTypes.instanceOf(Date),
     id: PropTypes.string,
     isUnRead: PropTypes.bool,
     title: PropTypes.string,
@@ -196,9 +221,10 @@ NotificationItem.propTypes = {
     type: PropTypes.string,
     avatar: PropTypes.any,
   }),
+  onView: PropTypes.func,
 };
 
-function NotificationItem({ notification }) {
+function NotificationItem({ notification, onView }) {
   const { avatar, title } = renderContent(notification);
 
   const handleRead = async () => {
@@ -209,6 +235,9 @@ function NotificationItem({ notification }) {
       } catch (error) {
         console.error("Failed to mark as read", error);
       }
+    }
+    if (onView) {
+      onView();
     }
   };
 
