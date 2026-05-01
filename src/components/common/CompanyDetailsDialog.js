@@ -395,7 +395,7 @@ const CompanyDetailsDialog = ({
         gap: 2,
         zIndex: 1
       }}>
-        <Button
+        {/* <Button
           onClick={onClose}
           disabled={isLoading}
           variant="outlined"
@@ -403,7 +403,7 @@ const CompanyDetailsDialog = ({
           sx={{ minWidth: 120 }}
         >
           Cancel
-        </Button>
+        </Button> */}
         <Button
           onClick={handleSubmit}
           variant="contained"

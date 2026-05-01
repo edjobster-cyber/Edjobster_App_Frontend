@@ -34,6 +34,7 @@ import { showToast } from '../../../utils/toast';
 import SwitchButton from '../../../components/SwitchButton/SwitchButton';
 import ConfirmationDialog from '../../main/ConfirmationDialog';
 import { useLazyCheckFeatureAvailabilityQuery } from '../../../redux/services/feature/FeatureService';
+import CustomTooltip from '../../../components/CustomTooltip';
 
 
 // mock
@@ -325,6 +326,7 @@ const List = () => {
           >
             Users List
           </Typography>
+          <CustomTooltip text={isTrial || !featureData?.isAvailable ? "upgrade plan" : "Add User"} placement="top">
           <Button sx={{
             ":hover": {
               background: "transparent"
@@ -343,6 +345,7 @@ const List = () => {
             }}
           />
           </Button>
+            </CustomTooltip>
         </Stack>
 
         <Grid item xs={12} md={12}>

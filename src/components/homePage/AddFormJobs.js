@@ -40,6 +40,7 @@ import { useGetJobListQuery } from '../../redux/services/jobs/JobListService'; /
 
 import Iconify from '../Iconify';
 import CustomTooltip from '../CustomTooltip';
+import AddNewContact from '../../pages/settings/contacts/components/AddNewContact';
 
 const useStyles = makeStyles({
     oddRow: {
@@ -134,6 +135,9 @@ function AddFormJobs({ jobId }) {
     const [emailNotification, setEmailNotification] = useState(false);
     const [exchangeRate, setExchangeRate] = useState('');
     const [description, setDescription] = useState('');
+    const [modalOpen, setModalOpen] = useState(false);
+    const [modalType, setModalType] = useState('add');
+    const [particularData, setParticularData] = useState(null);
 
     const [editingEventId, setEditingEventId] = useState(null);
     const [eventName, setEventName] = useState('');
@@ -247,6 +251,19 @@ function AddFormJobs({ jobId }) {
         setEditingTaskId(null);
         setSelectedCandidate('');
         closeTaskEditHandler();
+    };
+
+    const modalHandleClose = () => {
+        setModalOpen(false);
+        setParticularData(null);
+    };
+
+    const onSubmitHandler = (formData) => {
+        // Handle the contact submission
+        // This would typically call an API to save the contact
+        setModalOpen(false);
+        setParticularData(null);
+        contactsDataInfo(); // Refresh contacts data
     };
 
     const formatTimeAsHHMMSS = (time) => {
@@ -1682,7 +1699,15 @@ function AddFormJobs({ jobId }) {
                                 return contact ? contact.name : id;
                             }).join(', ')}
                             endAdornment={
-                                <Button color="primary" style={{ textTransform: 'capitalize' }}>
+                                <Button 
+                                    color="primary" 
+                                    style={{ textTransform: 'capitalize' }}
+                                    onClick={() => {
+                                        setModalType('add');
+                                        setParticularData(null);
+                                        setModalOpen(true);
+                                    }}
+                                >
                                     + Add
                                 </Button>
                             }
@@ -2162,6 +2187,18 @@ function AddFormJobs({ jobId }) {
                     </Button>
                 </DialogActions>
             </Dialog>
+            <AddNewContact
+                open={modalOpen}
+                handleClose={modalHandleClose}
+                textboxlabel={modalType === 'add' ? 'Add Contact' : 'Edit Contact'}
+                id="contact"
+                name="Add Contact"
+                buttonLabel="Add Contact"
+                onsubmit={onSubmitHandler}
+                data={particularData}
+                type={modalType}
+                formstagedata={{}}
+            />
         </>
     );
 }
